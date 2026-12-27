@@ -1,0 +1,6 @@
+Google AI Studio
+node_modules
+dist
+.DS_Store
+*.local
+Google AI Studio/

@@ -1,0 +1,116 @@
+CREATE TABLE IF NOT EXISTS "herramientas" (
+	"id" INTEGER NOT NULL,
+	"nombre" VARCHAR NOT NULL,
+	"descripcion" VARCHAR,
+	PRIMARY KEY("id")
+);
+
+CREATE TABLE IF NOT EXISTS "ejercicios" (
+	"id" INTEGER NOT NULL,
+	"nombre" VARCHAR NOT NULL,
+	"descripcion" VARCHAR,
+	"tecnica" TEXT,
+	PRIMARY KEY("id")
+);
+
+CREATE TABLE IF NOT EXISTS "grupos_musculares" (
+	"id" INTEGER NOT NULL,
+	"nombre" VARCHAR NOT NULL,
+	PRIMARY KEY("id")
+);
+
+CREATE TABLE IF NOT EXISTS "musculos" (
+	"id" INTEGER NOT NULL,
+	"nombre" VARCHAR NOT NULL,
+	"grupo_muscular_id" INTEGER NOT NULL,
+	PRIMARY KEY("id"),
+	FOREIGN KEY ("grupo_muscular_id") REFERENCES "grupos_musculares"("id")
+	ON UPDATE NO ACTION ON DELETE NO ACTION
+);
+
+CREATE TABLE IF NOT EXISTS "usuarios" (
+	"id" INTEGER NOT NULL,
+	"usuario" VARCHAR NOT NULL UNIQUE,
+	"contrasena" VARCHAR NOT NULL,
+	"es_administrador" BOOLEAN NOT NULL DEFAULT false,
+	"creado" TIMESTAMP NOT NULL,
+	PRIMARY KEY("id")
+);
+
+CREATE TABLE IF NOT EXISTS "rutinas" (
+	"id" INTEGER NOT NULL,
+	"nombre" VARCHAR NOT NULL,
+	"descripcion" VARCHAR,
+	"usuario_id" INTEGER NOT NULL,
+	PRIMARY KEY("id"),
+	FOREIGN KEY ("usuario_id") REFERENCES "usuarios"("id")
+	ON UPDATE NO ACTION ON DELETE NO ACTION
+);
+
+CREATE TABLE IF NOT EXISTS "musculos_por_ejercicio" (
+	"ejercicio_id" INTEGER NOT NULL,
+	"musculo_id" INTEGER NOT NULL,
+	PRIMARY KEY("ejercicio_id", "musculo_id"),
+	FOREIGN KEY ("ejercicio_id") REFERENCES "ejercicios"("id")
+	ON UPDATE NO ACTION ON DELETE NO ACTION,
+	FOREIGN KEY ("musculo_id") REFERENCES "musculos"("id")
+	ON UPDATE NO ACTION ON DELETE NO ACTION
+);
+
+CREATE TABLE IF NOT EXISTS "ejercicios_por_rutina" (
+	"id" INTEGER NOT NULL,
+	"rutina_id" INTEGER NOT NULL,
+	"ejercicio_id" INTEGER NOT NULL,
+	"objetivo_sets" INTEGER,
+	"objetivo_repeticiones" INTEGER,
+	"orden" INTEGER,
+	PRIMARY KEY("id"),
+	FOREIGN KEY ("rutina_id") REFERENCES "rutinas"("id")
+	ON UPDATE NO ACTION ON DELETE NO ACTION,
+	FOREIGN KEY ("ejercicio_id") REFERENCES "ejercicios"("id")
+	ON UPDATE NO ACTION ON DELETE NO ACTION
+);
+
+CREATE TABLE IF NOT EXISTS "historial_de_rutinas" (
+	"id" INTEGER NOT NULL,
+	"rutina_id" INTEGER NOT NULL,
+	"ejecutada" BOOLEAN NOT NULL DEFAULT false,
+	"fecha_planificada" DATE,
+	"fecha_ejecutada" TIMESTAMP,
+	"notas" TEXT,
+	"usuario_id" INTEGER NOT NULL,
+	PRIMARY KEY("id"),
+	FOREIGN KEY ("rutina_id") REFERENCES "rutinas"("id")
+	ON UPDATE NO ACTION ON DELETE NO ACTION,
+	FOREIGN KEY ("usuario_id") REFERENCES "usuarios"("id")
+	ON UPDATE NO ACTION ON DELETE NO ACTION
+);
+
+CREATE TABLE IF NOT EXISTS "herramientas_por_ejercicio" (
+	"ejercicio_id" INTEGER NOT NULL,
+	"herramienta_id" INTEGER NOT NULL,
+	"cantidad" INTEGER,
+	"angulo" REAL,
+	PRIMARY KEY("ejercicio_id", "herramienta_id"),
+	FOREIGN KEY ("ejercicio_id") REFERENCES "ejercicios"("id")
+	ON UPDATE NO ACTION ON DELETE NO ACTION,
+	FOREIGN KEY ("herramienta_id") REFERENCES "herramientas"("id")
+	ON UPDATE NO ACTION ON DELETE NO ACTION
+);
+
+CREATE TABLE IF NOT EXISTS "ejercicios_realizados" (
+	"id" INTEGER NOT NULL,
+	"ejercicio_de_rutina_id" INTEGER NOT NULL,
+	"sets_realizados" INTEGER,
+	"repeticiones_alcanzadas_en_ultimo_set" INTEGER,
+	"peso_objetivo_kg" REAL,
+	"peso_inicial_kg" REAL,
+	"peso_final_kg" REAL,
+	"notas" TEXT,
+	"historial_rutina_id" INTEGER NOT NULL,
+	PRIMARY KEY("id"),
+	FOREIGN KEY ("historial_rutina_id") REFERENCES "historial_de_rutinas"("id")
+	ON UPDATE NO ACTION ON DELETE NO ACTION,
+	FOREIGN KEY ("ejercicio_de_rutina_id") REFERENCES "ejercicios_por_rutina"("id")
+	ON UPDATE NO ACTION ON DELETE NO ACTION
+);
