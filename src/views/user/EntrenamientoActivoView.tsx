@@ -95,6 +95,11 @@ export const EntrenamientoActivoView: React.FC<EntrenamientoActivoViewProps> = (
     [db.herramientas]
   );
 
+  const muscleMap = useMemo(
+    () => new Map(db.musculos.map((m) => [m.id, m.nombre])),
+    [db.musculos]
+  );
+
   // Previous completed log per ejercicio_de_rutina_id for reference
   const previousLogMap = useMemo(() => {
     const map = new Map<number, EjercicioRealizado>();
@@ -284,7 +289,21 @@ export const EntrenamientoActivoView: React.FC<EntrenamientoActivoViewProps> = (
                 draft.notas.trim()
             );
 
+            const muscleLinks = db.musculos_por_ejercicio.filter(
+              (m) => m.ejercicio_id === row.ejercicio_id
+            );
+            const primaryMuscles = muscleLinks
+              .filter((m) => m.rol === 'principal')
+              .map((m) => muscleMap.get(m.musculo_id))
+              .filter((n): n is string => Boolean(n));
+            const secondaryMuscles = muscleLinks
+              .filter((m) => m.rol === 'secundario')
+              .map((m) => muscleMap.get(m.musculo_id))
+              .filter((n): n is string => Boolean(n));
+
             const hasInfoContent =
+              primaryMuscles.length > 0 ||
+              secondaryMuscles.length > 0 ||
               Boolean(exercise?.descripcion?.trim()) ||
               Boolean(exercise?.tecnica?.trim()) ||
               toolsForEx.some((t) => Boolean(t.tool.descripcion?.trim()));
@@ -342,6 +361,8 @@ export const EntrenamientoActivoView: React.FC<EntrenamientoActivoViewProps> = (
                                 if (!exercise) return;
                                 setInfoSheet({
                                   exercise,
+                                  primaryMuscles,
+                                  secondaryMuscles,
                                   focusedTool: item,
                                   allTools: toolsForEx,
                                 });
@@ -366,6 +387,8 @@ export const EntrenamientoActivoView: React.FC<EntrenamientoActivoViewProps> = (
                       onClick={() =>
                         setInfoSheet({
                           exercise,
+                          primaryMuscles,
+                          secondaryMuscles,
                           focusedTool: null,
                           allTools: toolsForEx,
                         })

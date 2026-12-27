@@ -1,0 +1,461 @@
+{
+  "app": "IronTrack",
+  "version": 2,
+  "exportedAt": "2026-12-27T08:15:00.000Z",
+  "data": {
+    "herramientas": [
+      {
+        "id": 1,
+        "nombre": "Banco",
+        "descripcion": "Banco plano o regulable con respaldo inclinable."
+      },
+      {
+        "id": 2,
+        "nombre": "Mancuerna",
+        "descripcion": "Mancuerna fija o regulable con discos."
+      },
+      {
+        "id": 3,
+        "nombre": "Barra",
+        "descripcion": "Barra recta estándar u olímpica."
+      },
+      {
+        "id": 4,
+        "nombre": "Tobillera",
+        "descripcion": "Tobillera con lastre o agarre para polea."
+      },
+      {
+        "id": 5,
+        "nombre": "Banda de tela",
+        "descripcion": "Banda circular de tela antideslizante."
+      },
+      {
+        "id": 6,
+        "nombre": "Banda elástica",
+        "descripcion": "Banda de resistencia de látex o goma."
+      },
+      {
+        "id": 7,
+        "nombre": "Barra de dominadas",
+        "descripcion": "Barra fija para tracción vertical con peso corporal."
+      },
+      {
+        "id": 8,
+        "nombre": "Paralelas",
+        "descripcion": "Barras paralelas para fondos."
+      },
+      {
+        "id": 9,
+        "nombre": "Polea alta",
+        "descripcion": "Estación de polea superior con barra larga o cuerda."
+      },
+      {
+        "id": 10,
+        "nombre": "Máquina de extensión de cuádriceps",
+        "descripcion": "Máquina guiada con rodillo regulable sobre los empeines."
+      },
+      {
+        "id": 11,
+        "nombre": "Camilla de femorales (o curl femoral acostado)",
+        "descripcion": "Máquina guiada boca abajo para flexión de rodilla."
+      },
+      {
+        "id": 12,
+        "nombre": "Máquina de gemelos sentado",
+        "descripcion": "Máquina con apoyo acolchado sobre las rodillas para trabajar el sóleo."
+      },
+      {
+        "id": 13,
+        "nombre": "Step (o bloque elevador)",
+        "descripcion": "Superficie elevada firme para ampliar el recorrido en elevaciones de talones."
+      },
+      {
+        "id": 14,
+        "nombre": "Colchoneta",
+        "descripcion": "Superficie acolchada para ejercicios en el piso."
+      },
+      {
+        "id": 15,
+        "nombre": "Rack (o soportes de barra)",
+        "descripcion": "Rack o soportes regulables para apoyar la barra en ejercicios de pie o en banco."
+      }
+    ],
+    "grupos_musculares": [
+      { "id": 1, "nombre": "Hombros" },
+      { "id": 2, "nombre": "Pecho" },
+      { "id": 3, "nombre": "Espalda" },
+      { "id": 4, "nombre": "Bíceps" },
+      { "id": 5, "nombre": "Tríceps" },
+      { "id": 6, "nombre": "Antebrazos" },
+      { "id": 7, "nombre": "Abdominales" },
+      { "id": 8, "nombre": "Glúteos" },
+      { "id": 9, "nombre": "Cuádriceps" },
+      { "id": 10, "nombre": "Isquiotibiales (o femorales)" },
+      { "id": 11, "nombre": "Pantorrillas (o gemelos)" }
+    ],
+    "musculos": [
+      { "id": 1, "nombre": "Deltoides anterior", "grupo_muscular_id": 1 },
+      { "id": 2, "nombre": "Deltoides lateral (o deltoides medio)", "grupo_muscular_id": 1 },
+      { "id": 3, "nombre": "Deltoides posterior", "grupo_muscular_id": 1 },
+      { "id": 4, "nombre": "Supraespinoso", "grupo_muscular_id": 1 },
+      { "id": 5, "nombre": "Infraespinoso", "grupo_muscular_id": 1 },
+      { "id": 6, "nombre": "Redondo menor", "grupo_muscular_id": 1 },
+
+      { "id": 7, "nombre": "Pectoral mayor", "grupo_muscular_id": 2 },
+      { "id": 8, "nombre": "Pectoral menor", "grupo_muscular_id": 2 },
+      { "id": 9, "nombre": "Serrato anterior", "grupo_muscular_id": 2 },
+      { "id": 10, "nombre": "Subclavio", "grupo_muscular_id": 2 },
+
+      { "id": 11, "nombre": "Dorsal ancho", "grupo_muscular_id": 3 },
+      { "id": 12, "nombre": "Trapecio superior", "grupo_muscular_id": 3 },
+      { "id": 13, "nombre": "Trapecio medio", "grupo_muscular_id": 3 },
+      { "id": 14, "nombre": "Trapecio inferior", "grupo_muscular_id": 3 },
+      { "id": 15, "nombre": "Romboides (mayor y menor)", "grupo_muscular_id": 3 },
+      { "id": 16, "nombre": "Redondo mayor", "grupo_muscular_id": 3 },
+      { "id": 17, "nombre": "Erectores espinales (o lumbares)", "grupo_muscular_id": 3 },
+
+      { "id": 18, "nombre": "Bíceps braquial (cabeza larga y corta)", "grupo_muscular_id": 4 },
+      { "id": 19, "nombre": "Braquial anterior", "grupo_muscular_id": 4 },
+
+      { "id": 20, "nombre": "Tríceps braquial (cabeza larga, lateral y medial)", "grupo_muscular_id": 5 },
+
+      { "id": 21, "nombre": "Braquiorradial (o supinador largo)", "grupo_muscular_id": 6 },
+      { "id": 22, "nombre": "Flexores de muñeca", "grupo_muscular_id": 6 },
+      { "id": 23, "nombre": "Extensores de muñeca", "grupo_muscular_id": 6 },
+
+      { "id": 24, "nombre": "Recto abdominal", "grupo_muscular_id": 7 },
+      { "id": 25, "nombre": "Oblicuo externo", "grupo_muscular_id": 7 },
+      { "id": 26, "nombre": "Oblicuo interno", "grupo_muscular_id": 7 },
+      { "id": 27, "nombre": "Transverso del abdomen", "grupo_muscular_id": 7 },
+
+      { "id": 28, "nombre": "Glúteo mayor", "grupo_muscular_id": 8 },
+      { "id": 29, "nombre": "Glúteo medio", "grupo_muscular_id": 8 },
+      { "id": 30, "nombre": "Glúteo menor", "grupo_muscular_id": 8 },
+
+      { "id": 31, "nombre": "Recto femoral (o recto anterior)", "grupo_muscular_id": 9 },
+      { "id": 32, "nombre": "Vasto lateral (o vasto externo)", "grupo_muscular_id": 9 },
+      { "id": 33, "nombre": "Vasto medial (o vasto interno)", "grupo_muscular_id": 9 },
+      { "id": 34, "nombre": "Vasto intermedio (o crural)", "grupo_muscular_id": 9 },
+
+      { "id": 35, "nombre": "Bíceps femoral", "grupo_muscular_id": 10 },
+      { "id": 36, "nombre": "Semitendinoso", "grupo_muscular_id": 10 },
+      { "id": 37, "nombre": "Semimembranoso", "grupo_muscular_id": 10 },
+
+      { "id": 38, "nombre": "Gastrocnemio (o gemelo)", "grupo_muscular_id": 11 },
+      { "id": 39, "nombre": "Sóleo", "grupo_muscular_id": 11 }
+    ],
+    "ejercicios": [
+      {
+        "id": 1,
+        "nombre": "Press de banca plano con barra",
+        "descripcion": "Ejercicio compuesto de empuje horizontal en banco plano para desarrollar el pecho, con asistencia de deltoides anterior y tríceps.",
+        "tecnica": "**Posición inicial**\nAcostate boca arriba en el banco plano con los pies bien firmes en el piso y las escápulas retraídas. Tomá la barra con un agarre algo más ancho que los hombros y antebrazos perpendiculares al piso.\n\n**Ejecución**\nSacá la barra del soporte y bajala de forma controlada hasta la zona media-baja del pecho. Empujá hacia arriba contrayendo los pectorales hasta extender casi por completo los brazos.\n\n- Mantené los hombros apoyados en el banco durante todo el recorrido.\n- Controlá los codos en un ángulo cómodo sin abrirlos en exceso.",
+        "requiere_maquina": false
+      },
+      {
+        "id": 2,
+        "nombre": "Press de banca inclinado con mancuernas",
+        "descripcion": "Empuje inclinado con mancuernas que enfatiza la porción superior del pecho, acompañado por deltoides anterior y tríceps.",
+        "tecnica": "**Posición inicial**\nAjustá el banco a unos 30°. Acostate con los pies firmes en el piso, una mancuerna en cada mano en agarre prono a la altura del pecho y los antebrazos perpendiculares al piso.\n\n**Ejecución**\nEmpujá las mancuernas hacia arriba contrayendo el pecho hasta casi extender los codos y volvé de forma controlada a la posición inicial.\n\n- Mantené los hombros firmes contra el respaldo.\n- Evitá chocar las mancuernas arriba para sostener la tensión.",
+        "requiere_maquina": false
+      },
+      {
+        "id": 3,
+        "nombre": "Press militar con barra (o press de hombros)",
+        "descripcion": "Empuje vertical por encima de la cabeza enfocado en los hombros, con apoyo de tríceps y musculatura estabilizadora de escápula.",
+        "tecnica": "**Posición inicial**\nDe pie o sentado con el torso firme, sostené la barra apoyada sobre la parte frontal de los hombros con un agarre apenas más ancho que los mismos.\n\n**Ejecución**\nEmpujá la barra en línea recta hacia arriba hasta extender los brazos por encima de la cabeza y bajala con control hasta la clavícula.\n\n- Mantené el abdomen y los glúteos apretados para no arquear la zona lumbar.",
+        "requiere_maquina": false
+      },
+      {
+        "id": 4,
+        "nombre": "Vuelos laterales con mancuernas (o elevaciones laterales)",
+        "descripcion": "Ejercicio de abducción de hombro orientado al deltoides lateral.",
+        "tecnica": "**Posición inicial**\nDe pie con una mancuerna en cada mano a los costados del cuerpo y los codos apenas flexionados.\n\n**Ejecución**\nElevá ambos brazos hacia los costados hasta la altura de los hombros y descendé lentamente sin perder tensión.\n\n- Evitá impulsarte con la espalda o encoger los trapecios.",
+        "requiere_maquina": false
+      },
+      {
+        "id": 5,
+        "nombre": "Dominadas pronas (o pull-ups)",
+        "descripcion": "Tracción vertical con peso corporal orientada al dorsal ancho y musculatura de la espalda alta y flexores de codo.",
+        "tecnica": "**Posición inicial**\nColgate de la barra de dominadas con agarre prono (palmas hacia adelante), algo más ancho que los hombros.\n\n**Ejecución**\nLlevá los codos hacia abajo y atrás hasta acercar la parte superior del pecho a la barra. Descendé de forma controlada hasta extender los brazos.\n\n- Evitá balancear las piernas para subir.",
+        "requiere_maquina": false
+      },
+      {
+        "id": 6,
+        "nombre": "Jalón al pecho en polea alta (o lat pulldown)",
+        "descripcion": "Tracción vertical en polea alta para trabajar el dorsal ancho y los músculos de la espalda superior con carga regulable.",
+        "tecnica": "**Posición inicial**\nSentate fijando los muslos debajo de los rodillos y tomá la barra de la polea alta con agarre prono más ancho que los hombros.\n\n**Ejecución**\nTraccioná la barra hacia la parte superior del pecho llevando los codos hacia abajo, inclinándote apenas hacia atrás. Volvé despacio controlando el peso.\n\n- No tires con impulso excesivo del torso.",
+        "requiere_maquina": true
+      },
+      {
+        "id": 7,
+        "nombre": "Remo inclinado con barra",
+        "descripcion": "Tracción horizontal con peso libre para fortalecer espalda media, dorsales, romboides y cadena posterior.",
+        "tecnica": "**Posición inicial**\nDe pie, flexioná levemente las rodillas e incliná el torso hacia adelante manteniendo la espalda neutra. Sostené la barra con los brazos extendidos.\n\n**Ejecución**\nLlevá la barra hacia la parte baja del abdomen juntando las escápulas al final del recorrido, y bajala de forma controlada.\n\n- Mantené firme la zona lumbar durante toda la serie.",
+        "requiere_maquina": false
+      },
+      {
+        "id": 8,
+        "nombre": "Curl de bíceps con barra",
+        "descripcion": "Flexión de codo con barra enfocada en el bíceps braquial, asistida por braquial y antebrazos.",
+        "tecnica": "**Posición inicial**\nDe pie con la barra en agarre supino (palmas hacia arriba) al ancho de los hombros y los codos pegados a los costados.\n\n**Ejecución**\nFlexioná los codos subiendo la barra hacia los hombros sin adelantar demasiado los codos, y descendé con control hasta casi extenderlos.\n\n- Evitá balancear el torso hacia atrás.",
+        "requiere_maquina": false
+      },
+      {
+        "id": 9,
+        "nombre": "Fondos en paralelas (o dips)",
+        "descripcion": "Empuje vertical con peso corporal enfocado en tríceps, con participación importante de pecho y deltoides anterior.",
+        "tecnica": "**Posición inicial**\nApoyate en las paralelas con los brazos extendidos, hombros deprimidos y el torso relativamente erguido para enfatizar el tríceps.\n\n**Ejecución**\nFlexioná los codos bajando de manera controlada hasta que los brazos queden paralelos al piso, y empujá hacia arriba hasta extenderlos.\n\n- Mantené los codos cerca del cuerpo sin abrirlos bruscamente.",
+        "requiere_maquina": false
+      },
+      {
+        "id": 10,
+        "nombre": "Extensión de tríceps en polea alta (o pushdown)",
+        "descripcion": "Ejercicio de aislamiento en polea alta dirigido al tríceps braquial.",
+        "tecnica": "**Posición inicial**\nDe pie frente a la polea alta, tomá el agarre con los codos pegados a las costillas y flexionados a unos 90°.\n\n**Ejecución**\nExtendé los codos empujando el agarre hacia abajo hasta contraer por completo el tríceps, y regresá con control sin despegar los codos del tronco.",
+        "requiere_maquina": true
+      },
+      {
+        "id": 11,
+        "nombre": "Curl de muñeca con mancuernas",
+        "descripcion": "Ejercicio de aislamiento para los flexores del antebrazo.",
+        "tecnica": "**Posición inicial**\nSentate en un banco apoyando los antebrazos sobre los muslos o el banco, con las palmas hacia arriba y las muñecas libres por fuera del borde.\n\n**Ejecución**\nDejá bajar las mancuernas extendiendo las muñecas y luego flexionalas hacia arriba contrayendo los antebrazos.",
+        "requiere_maquina": false
+      },
+      {
+        "id": 12,
+        "nombre": "Extensión de muñeca con mancuernas (o curl inverso de muñeca)",
+        "descripcion": "Ejercicio de aislamiento orientado a los extensores del antebrazo.",
+        "tecnica": "**Posición inicial**\nSentate apoyando los antebrazos sobre los muslos o el banco con las palmas hacia abajo y las muñecas por fuera del borde.\n\n**Ejecución**\nElevá el dorso de las manos extendiendo las muñecas de forma controlada y bajá despacio al punto de partida.",
+        "requiere_maquina": false
+      },
+      {
+        "id": 13,
+        "nombre": "Crunch abdominal en colchoneta",
+        "descripcion": "Flexión controlada de columna dirigida al recto abdominal, con asistencia de los oblicuos.",
+        "tecnica": "**Posición inicial**\nAcostate boca arriba sobre la colchoneta con las rodillas flexionadas y los pies apoyados en el piso.\n\n**Ejecución**\nFlexioná la parte superior del tronco despegando los omóplatos del piso mientras exhalás, sostené un segundo la contracción y bajá despacio.\n\n- Evitá tirar del cuello con las manos.",
+        "requiere_maquina": false
+      },
+      {
+        "id": 14,
+        "nombre": "Empuje de cadera con barra (o hip thrust)",
+        "descripcion": "Extensión de cadera con barra enfocada en el glúteo mayor, asistida por isquiotibiales y cuádriceps.",
+        "tecnica": "**Posición inicial**\nApoyá la parte inferior de las escápulas en el borde de un banco plano, con los pies firmes en el piso y la barra acolchada sobre el pliegue de la cadera.\n\n**Ejecución**\nEmpujá con los talones elevando la cadera hasta alinear hombros, cadera y rodillas con las tibias verticales. Apretá fuerte los glúteos arriba y bajá con control.",
+        "requiere_maquina": false
+      },
+      {
+        "id": 15,
+        "nombre": "Sentadilla trasera con barra (o back squat)",
+        "descripcion": "Ejercicio compuesto de tren inferior enfocado en los cuádriceps y el glúteo mayor, con participación de erectores espinales, core y estabilizadores.",
+        "tecnica": "**Posición inicial**\nColocá la barra sobre la parte alta de la espalda, pies al ancho de los hombros o algo más abiertos con las puntas levemente hacia afuera.\n\n**Ejecución**\nBajá flexionando caderas y rodillas de manera controlada manteniendo el pecho firme y la espalda neutra hasta romper el paralelo o alcanzar tu profundidad cómoda. Empujá el piso para volver arriba.",
+        "requiere_maquina": false
+      },
+      {
+        "id": 16,
+        "nombre": "Extensión de cuádriceps en máquina (o leg extension)",
+        "descripcion": "Ejercicio guiado de aislamiento para los cuatro vientres del cuádriceps.",
+        "tecnica": "**Posición inicial**\nSentate en la máquina ajustando el respaldo para que las rodillas queden alineadas con el eje de giro y el rodillo apoye sobre los empeines.\n\n**Ejecución**\nExtendé las rodillas de forma controlada hasta contraer los cuádriceps en el punto más alto y bajá sin dejar caer las placas.",
+        "requiere_maquina": true
+      },
+      {
+        "id": 17,
+        "nombre": "Peso muerto rumano con barra (o RDL)",
+        "descripcion": "Bisagra de cadera con barra para fortalecer isquiotibiales (o femorales) y glúteo mayor, con fuerte trabajo isométrico de espalda y agarre.",
+        "tecnica": "**Posición inicial**\nDe pie con la barra sostenida delante de los muslos, pies al ancho de la cadera y rodillas levemente destrabadas.\n\n**Ejecución**\nLlevá la cadera hacia atrás manteniendo la barra pegada a las piernas y la espalda neutra hasta sentir un buen estiramiento en los isquiotibiales. Empujá la cadera hacia adelante para volver arriba.\n\n- No redondees la zona lumbar al bajar.",
+        "requiere_maquina": false
+      },
+      {
+        "id": 18,
+        "nombre": "Curl femoral acostado en camilla (o lying leg curl)",
+        "descripcion": "Flexión de rodilla en máquina orientada a los isquiotibiales (o femorales), con asistencia del gastrocnemio.",
+        "tecnica": "**Posición inicial**\nAcostate boca abajo en la camilla alineando las rodillas con el eje de la máquina y colocando el rodillo justo por encima de los talones.\n\n**Ejecución**\nFlexioná las rodillas llevando el rodillo hacia los glúteos sin despegar la cadera de la camilla, y regresá despacio.",
+        "requiere_maquina": true
+      },
+      {
+        "id": 19,
+        "nombre": "Elevación de talones de pie (o gemelos de pie)",
+        "descripcion": "Flexión plantar con rodillas extendidas que prioriza el gastrocnemio (o gemelo), asistido por el sóleo.",
+        "tecnica": "**Posición inicial**\nParate apoyando el metatarso (o punta de los pies) sobre un step o bloque firme, con mancuernas o barra si querés sumar carga.\n\n**Ejecución**\nDejá bajar los talones buscando estiramiento completo, subí todo lo posible contrayendo las pantorrillas y sostené un segundo arriba.",
+        "requiere_maquina": false
+      },
+      {
+        "id": 20,
+        "nombre": "Elevación de talones sentado en máquina (o sóleo sentado)",
+        "descripcion": "Flexión plantar con rodillas flexionadas a 90° que prioriza el sóleo, con participación secundaria del gastrocnemio.",
+        "tecnica": "**Posición inicial**\nSentate en la máquina apoyando la punta de los pies en la plataforma y ajustando la almohadilla sobre la parte distal de los muslos.\n\n**Ejecución**\nDescendé los talones de forma controlada hasta estirar bien y empujá hacia arriba hasta la contracción máxima del sóleo.",
+        "requiere_maquina": true
+      }
+    ],
+    "musculos_por_ejercicio": [
+      { "ejercicio_id": 1, "musculo_id": 7, "rol": "principal" },
+      { "ejercicio_id": 1, "musculo_id": 1, "rol": "secundario" },
+      { "ejercicio_id": 1, "musculo_id": 20, "rol": "secundario" },
+
+      { "ejercicio_id": 2, "musculo_id": 7, "rol": "principal" },
+      { "ejercicio_id": 2, "musculo_id": 1, "rol": "secundario" },
+      { "ejercicio_id": 2, "musculo_id": 20, "rol": "secundario" },
+
+      { "ejercicio_id": 3, "musculo_id": 1, "rol": "principal" },
+      { "ejercicio_id": 3, "musculo_id": 2, "rol": "secundario" },
+      { "ejercicio_id": 3, "musculo_id": 20, "rol": "secundario" },
+      { "ejercicio_id": 3, "musculo_id": 13, "rol": "secundario" },
+      { "ejercicio_id": 3, "musculo_id": 14, "rol": "secundario" },
+      { "ejercicio_id": 3, "musculo_id": 9, "rol": "secundario" },
+
+      { "ejercicio_id": 4, "musculo_id": 2, "rol": "principal" },
+      { "ejercicio_id": 4, "musculo_id": 1, "rol": "secundario" },
+      { "ejercicio_id": 4, "musculo_id": 4, "rol": "secundario" },
+      { "ejercicio_id": 4, "musculo_id": 12, "rol": "secundario" },
+      { "ejercicio_id": 4, "musculo_id": 13, "rol": "secundario" },
+      { "ejercicio_id": 4, "musculo_id": 14, "rol": "secundario" },
+      { "ejercicio_id": 4, "musculo_id": 9, "rol": "secundario" },
+
+      { "ejercicio_id": 5, "musculo_id": 11, "rol": "principal" },
+      { "ejercicio_id": 5, "musculo_id": 18, "rol": "secundario" },
+      { "ejercicio_id": 5, "musculo_id": 19, "rol": "secundario" },
+      { "ejercicio_id": 5, "musculo_id": 21, "rol": "secundario" },
+      { "ejercicio_id": 5, "musculo_id": 16, "rol": "secundario" },
+      { "ejercicio_id": 5, "musculo_id": 3, "rol": "secundario" },
+      { "ejercicio_id": 5, "musculo_id": 15, "rol": "secundario" },
+      { "ejercicio_id": 5, "musculo_id": 13, "rol": "secundario" },
+      { "ejercicio_id": 5, "musculo_id": 14, "rol": "secundario" },
+      { "ejercicio_id": 5, "musculo_id": 8, "rol": "secundario" },
+
+      { "ejercicio_id": 6, "musculo_id": 11, "rol": "principal" },
+      { "ejercicio_id": 6, "musculo_id": 18, "rol": "secundario" },
+      { "ejercicio_id": 6, "musculo_id": 19, "rol": "secundario" },
+      { "ejercicio_id": 6, "musculo_id": 21, "rol": "secundario" },
+      { "ejercicio_id": 6, "musculo_id": 16, "rol": "secundario" },
+      { "ejercicio_id": 6, "musculo_id": 3, "rol": "secundario" },
+      { "ejercicio_id": 6, "musculo_id": 15, "rol": "secundario" },
+      { "ejercicio_id": 6, "musculo_id": 13, "rol": "secundario" },
+      { "ejercicio_id": 6, "musculo_id": 14, "rol": "secundario" },
+      { "ejercicio_id": 6, "musculo_id": 8, "rol": "secundario" },
+
+      { "ejercicio_id": 7, "musculo_id": 11, "rol": "principal" },
+      { "ejercicio_id": 7, "musculo_id": 13, "rol": "principal" },
+      { "ejercicio_id": 7, "musculo_id": 15, "rol": "principal" },
+      { "ejercicio_id": 7, "musculo_id": 3, "rol": "secundario" },
+      { "ejercicio_id": 7, "musculo_id": 16, "rol": "secundario" },
+      { "ejercicio_id": 7, "musculo_id": 14, "rol": "secundario" },
+      { "ejercicio_id": 7, "musculo_id": 18, "rol": "secundario" },
+      { "ejercicio_id": 7, "musculo_id": 19, "rol": "secundario" },
+      { "ejercicio_id": 7, "musculo_id": 21, "rol": "secundario" },
+      { "ejercicio_id": 7, "musculo_id": 22, "rol": "secundario" },
+      { "ejercicio_id": 7, "musculo_id": 17, "rol": "secundario" },
+
+      { "ejercicio_id": 8, "musculo_id": 18, "rol": "principal" },
+      { "ejercicio_id": 8, "musculo_id": 19, "rol": "secundario" },
+      { "ejercicio_id": 8, "musculo_id": 21, "rol": "secundario" },
+      { "ejercicio_id": 8, "musculo_id": 22, "rol": "secundario" },
+
+      { "ejercicio_id": 9, "musculo_id": 20, "rol": "principal" },
+      { "ejercicio_id": 9, "musculo_id": 7, "rol": "secundario" },
+      { "ejercicio_id": 9, "musculo_id": 8, "rol": "secundario" },
+      { "ejercicio_id": 9, "musculo_id": 1, "rol": "secundario" },
+
+      { "ejercicio_id": 10, "musculo_id": 20, "rol": "principal" },
+
+      { "ejercicio_id": 11, "musculo_id": 22, "rol": "principal" },
+
+      { "ejercicio_id": 12, "musculo_id": 23, "rol": "principal" },
+
+      { "ejercicio_id": 13, "musculo_id": 24, "rol": "principal" },
+      { "ejercicio_id": 13, "musculo_id": 25, "rol": "secundario" },
+      { "ejercicio_id": 13, "musculo_id": 26, "rol": "secundario" },
+
+      { "ejercicio_id": 14, "musculo_id": 28, "rol": "principal" },
+      { "ejercicio_id": 14, "musculo_id": 29, "rol": "secundario" },
+      { "ejercicio_id": 14, "musculo_id": 35, "rol": "secundario" },
+      { "ejercicio_id": 14, "musculo_id": 36, "rol": "secundario" },
+      { "ejercicio_id": 14, "musculo_id": 37, "rol": "secundario" },
+      { "ejercicio_id": 14, "musculo_id": 32, "rol": "secundario" },
+      { "ejercicio_id": 14, "musculo_id": 17, "rol": "secundario" },
+
+      { "ejercicio_id": 15, "musculo_id": 31, "rol": "principal" },
+      { "ejercicio_id": 15, "musculo_id": 32, "rol": "principal" },
+      { "ejercicio_id": 15, "musculo_id": 33, "rol": "principal" },
+      { "ejercicio_id": 15, "musculo_id": 34, "rol": "principal" },
+      { "ejercicio_id": 15, "musculo_id": 28, "rol": "principal" },
+      { "ejercicio_id": 15, "musculo_id": 17, "rol": "secundario" },
+      { "ejercicio_id": 15, "musculo_id": 24, "rol": "secundario" },
+      { "ejercicio_id": 15, "musculo_id": 38, "rol": "secundario" },
+      { "ejercicio_id": 15, "musculo_id": 39, "rol": "secundario" },
+
+      { "ejercicio_id": 16, "musculo_id": 31, "rol": "principal" },
+      { "ejercicio_id": 16, "musculo_id": 32, "rol": "principal" },
+      { "ejercicio_id": 16, "musculo_id": 33, "rol": "principal" },
+      { "ejercicio_id": 16, "musculo_id": 34, "rol": "principal" },
+
+      { "ejercicio_id": 17, "musculo_id": 35, "rol": "principal" },
+      { "ejercicio_id": 17, "musculo_id": 36, "rol": "principal" },
+      { "ejercicio_id": 17, "musculo_id": 37, "rol": "principal" },
+      { "ejercicio_id": 17, "musculo_id": 28, "rol": "principal" },
+      { "ejercicio_id": 17, "musculo_id": 17, "rol": "secundario" },
+      { "ejercicio_id": 17, "musculo_id": 11, "rol": "secundario" },
+      { "ejercicio_id": 17, "musculo_id": 22, "rol": "secundario" },
+
+      { "ejercicio_id": 18, "musculo_id": 35, "rol": "principal" },
+      { "ejercicio_id": 18, "musculo_id": 36, "rol": "principal" },
+      { "ejercicio_id": 18, "musculo_id": 37, "rol": "principal" },
+      { "ejercicio_id": 18, "musculo_id": 38, "rol": "secundario" },
+
+      { "ejercicio_id": 19, "musculo_id": 38, "rol": "principal" },
+      { "ejercicio_id": 19, "musculo_id": 39, "rol": "secundario" },
+
+      { "ejercicio_id": 20, "musculo_id": 39, "rol": "principal" },
+      { "ejercicio_id": 20, "musculo_id": 38, "rol": "secundario" }
+    ],
+    "herramientas_por_ejercicio": [
+      { "ejercicio_id": 1, "herramienta_id": 1, "cantidad": null, "angulo": 0 },
+      { "ejercicio_id": 1, "herramienta_id": 3, "cantidad": 1, "angulo": null },
+      { "ejercicio_id": 1, "herramienta_id": 15, "cantidad": 1, "angulo": null },
+      { "ejercicio_id": 2, "herramienta_id": 1, "cantidad": null, "angulo": 30 },
+      { "ejercicio_id": 2, "herramienta_id": 2, "cantidad": 2, "angulo": null },
+      { "ejercicio_id": 3, "herramienta_id": 3, "cantidad": 1, "angulo": null },
+      { "ejercicio_id": 3, "herramienta_id": 15, "cantidad": 1, "angulo": null },
+      { "ejercicio_id": 4, "herramienta_id": 2, "cantidad": 2, "angulo": null },
+      { "ejercicio_id": 5, "herramienta_id": 7, "cantidad": 1, "angulo": null },
+      { "ejercicio_id": 6, "herramienta_id": 9, "cantidad": 1, "angulo": null },
+      { "ejercicio_id": 7, "herramienta_id": 3, "cantidad": 1, "angulo": null },
+      { "ejercicio_id": 8, "herramienta_id": 3, "cantidad": 1, "angulo": null },
+      { "ejercicio_id": 9, "herramienta_id": 8, "cantidad": 1, "angulo": null },
+      { "ejercicio_id": 10, "herramienta_id": 9, "cantidad": 1, "angulo": null },
+      { "ejercicio_id": 11, "herramienta_id": 2, "cantidad": 2, "angulo": null },
+      { "ejercicio_id": 11, "herramienta_id": 1, "cantidad": null, "angulo": 0 },
+      { "ejercicio_id": 12, "herramienta_id": 2, "cantidad": 2, "angulo": null },
+      { "ejercicio_id": 12, "herramienta_id": 1, "cantidad": null, "angulo": 0 },
+      { "ejercicio_id": 13, "herramienta_id": 14, "cantidad": 1, "angulo": null },
+      { "ejercicio_id": 14, "herramienta_id": 1, "cantidad": null, "angulo": 0 },
+      { "ejercicio_id": 14, "herramienta_id": 3, "cantidad": 1, "angulo": null },
+      { "ejercicio_id": 15, "herramienta_id": 3, "cantidad": 1, "angulo": null },
+      { "ejercicio_id": 15, "herramienta_id": 15, "cantidad": 1, "angulo": null },
+      { "ejercicio_id": 16, "herramienta_id": 10, "cantidad": 1, "angulo": null },
+      { "ejercicio_id": 17, "herramienta_id": 3, "cantidad": 1, "angulo": null },
+      { "ejercicio_id": 18, "herramienta_id": 11, "cantidad": 1, "angulo": null },
+      { "ejercicio_id": 19, "herramienta_id": 13, "cantidad": 1, "angulo": null },
+      { "ejercicio_id": 19, "herramienta_id": 2, "cantidad": 2, "angulo": null },
+      { "ejercicio_id": 20, "herramienta_id": 12, "cantidad": 1, "angulo": null }
+    ],
+    "usuarios": [
+      {
+        "id": 1,
+        "usuario": "admin",
+        "contrasena": "admin",
+        "es_administrador": true,
+        "creado": "2026-12-27T05:59:05.798Z"
+      },
+      {
+        "id": 2,
+        "usuario": "usuario",
+        "contrasena": "1234",
+        "es_administrador": false,
+        "creado": "2026-12-27T05:59:05.798Z"
+      }
+    ],
+    "rutinas": [],
+    "ejercicios_por_rutina": [],
+    "historial_de_rutinas": [],
+    "ejercicios_realizados": []
+  }
+}

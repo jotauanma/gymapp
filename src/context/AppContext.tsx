@@ -9,6 +9,7 @@ import type {
   Herramienta,
   HistorialDeRutina,
   Musculo,
+  MusculoRol,
   Rutina,
   StoredDatabase,
   ThemeMode,
@@ -40,11 +41,17 @@ export interface EjercicioToolInput {
   angulo: number | null;
 }
 
+export interface EjercicioMuscleInput {
+  musculo_id: number;
+  rol: MusculoRol;
+}
+
 export interface EjercicioPayload {
   nombre: string;
   descripcion: string | null;
   tecnica: string | null;
-  musculoIds: number[];
+  requiere_maquina: boolean;
+  musculos: EjercicioMuscleInput[];
   herramientas: EjercicioToolInput[];
 }
 
@@ -454,7 +461,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     (payload: EjercicioPayload): ActionResult<Ejercicio> => {
       const clean = payload.nombre.trim();
       if (!clean) return { ok: false, error: 'El nombre del ejercicio es obligatorio.' };
-      const uniqueMuscles = Array.from(new Set(payload.musculoIds));
+      const uniqueMusclesMap = new Map<number, MusculoRol>();
+      for (const item of payload.musculos) {
+        uniqueMusclesMap.set(item.musculo_id, item.rol);
+      }
       const uniqueToolsMap = new Map<number, EjercicioToolInput>();
       for (const item of payload.herramientas) {
         uniqueToolsMap.set(item.herramienta_id, item);
@@ -468,11 +478,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           nombre: clean,
           descripcion: payload.descripcion?.trim() || null,
           tecnica: payload.tecnica?.trim() || null,
+          requiere_maquina: payload.requiere_maquina,
         };
-        const newMuscleLinks = uniqueMuscles.map((musculo_id) => ({
-          ejercicio_id: id,
-          musculo_id,
-        }));
+        const newMuscleLinks = Array.from(uniqueMusclesMap.entries()).map(
+          ([musculo_id, rol]) => ({
+            ejercicio_id: id,
+            musculo_id,
+            rol,
+          })
+        );
         const newToolLinks = Array.from(uniqueToolsMap.values()).map((t) => ({
           ejercicio_id: id,
           herramienta_id: t.herramienta_id,
@@ -502,7 +516,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     (id: number, payload: EjercicioPayload): ActionResult<Ejercicio> => {
       const clean = payload.nombre.trim();
       if (!clean) return { ok: false, error: 'El nombre del ejercicio es obligatorio.' };
-      const uniqueMuscles = Array.from(new Set(payload.musculoIds));
+      const uniqueMusclesMap = new Map<number, MusculoRol>();
+      for (const item of payload.musculos) {
+        uniqueMusclesMap.set(item.musculo_id, item.rol);
+      }
       const uniqueToolsMap = new Map<number, EjercicioToolInput>();
       for (const item of payload.herramientas) {
         uniqueToolsMap.set(item.herramienta_id, item);
@@ -517,6 +534,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               nombre: clean,
               descripcion: payload.descripcion?.trim() || null,
               tecnica: payload.tecnica?.trim() || null,
+              requiere_maquina: payload.requiere_maquina,
             };
             return updated;
           }
@@ -525,7 +543,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
         const musculos_por_ejercicio = [
           ...prev.tables.musculos_por_ejercicio.filter((m) => m.ejercicio_id !== id),
-          ...uniqueMuscles.map((musculo_id) => ({ ejercicio_id: id, musculo_id })),
+          ...Array.from(uniqueMusclesMap.entries()).map(([musculo_id, rol]) => ({
+            ejercicio_id: id,
+            musculo_id,
+            rol,
+          })),
         ];
 
         const herramientas_por_ejercicio = [

@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { Plus, Search, Pencil, Trash2, Dumbbell, Check, X } from 'lucide-react';
+import { Plus, Search, Pencil, Trash2, Dumbbell, X, Home, Building2 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { Modal } from '../../components/ui/Modal';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { formatToolLabel, parseNullableFloat, parseNullableInt } from '../../lib/format';
-import type { Ejercicio } from '../../types/database';
+import type { Ejercicio, MusculoRol } from '../../types/database';
 
 interface DraftToolRow {
   herramienta_id: number;
@@ -12,10 +12,13 @@ interface DraftToolRow {
   angulo: string;
 }
 
+type EquipmentFilter = 'all' | 'home' | 'machine';
+
 export const EjerciciosView: React.FC = () => {
   const { db, createEjercicio, updateEjercicio, deleteEjercicio, showToast } = useApp();
 
   const [query, setQuery] = useState('');
+  const [equipmentFilter, setEquipmentFilter] = useState<EquipmentFilter>('all');
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Ejercicio | null>(null);
 
@@ -23,7 +26,8 @@ export const EjerciciosView: React.FC = () => {
   const [nombre, setNombre] = useState('');
   const [descripcion, setDescripcion] = useState('');
   const [tecnica, setTecnica] = useState('');
-  const [selectedMuscles, setSelectedMuscles] = useState<number[]>([]);
+  const [requiereMaquina, setRequiereMaquina] = useState(false);
+  const [selectedMuscles, setSelectedMuscles] = useState<Record<number, MusculoRol>>({});
   const [toolRows, setToolRows] = useState<DraftToolRow[]>([]);
   const [toolToAdd, setToolToAdd] = useState<string>('');
   const [formError, setFormError] = useState<string | null>(null);
@@ -64,8 +68,13 @@ export const EjerciciosView: React.FC = () => {
     return [...db.ejercicios]
       .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
       .map((ex) => {
-        const muscles = db.musculos_por_ejercicio
-          .filter((l) => l.ejercicio_id === ex.id)
+        const links = db.musculos_por_ejercicio.filter((l) => l.ejercicio_id === ex.id);
+        const primaryMuscles = links
+          .filter((l) => l.rol === 'principal')
+          .map((l) => muscleMap.get(l.musculo_id)?.nombre)
+          .filter((n): n is string => Boolean(n));
+        const secondaryMuscles = links
+          .filter((l) => l.rol === 'secundario')
           .map((l) => muscleMap.get(l.musculo_id)?.nombre)
           .filter((n): n is string => Boolean(n));
 
@@ -78,28 +87,33 @@ export const EjerciciosView: React.FC = () => {
           })
           .filter((n): n is string => Boolean(n));
 
-        return { exercise: ex, muscles, tools };
+        return { exercise: ex, primaryMuscles, secondaryMuscles, tools };
       });
   }, [db.ejercicios, db.herramientas_por_ejercicio, db.musculos_por_ejercicio, muscleMap, toolMap]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return enrichedExercises;
-    return enrichedExercises.filter(
-      ({ exercise, muscles, tools }) =>
+    return enrichedExercises.filter(({ exercise, primaryMuscles, secondaryMuscles, tools }) => {
+      if (equipmentFilter === 'home' && exercise.requiere_maquina) return false;
+      if (equipmentFilter === 'machine' && !exercise.requiere_maquina) return false;
+      if (!q) return true;
+      return (
         exercise.nombre.toLowerCase().includes(q) ||
         (exercise.descripcion ?? '').toLowerCase().includes(q) ||
-        muscles.some((m) => m.toLowerCase().includes(q)) ||
+        primaryMuscles.some((m) => m.toLowerCase().includes(q)) ||
+        secondaryMuscles.some((m) => m.toLowerCase().includes(q)) ||
         tools.some((t) => t.toLowerCase().includes(q))
-    );
-  }, [enrichedExercises, query]);
+      );
+    });
+  }, [enrichedExercises, equipmentFilter, query]);
 
   const openCreate = () => {
     setEditing(null);
     setNombre('');
     setDescripcion('');
     setTecnica('');
-    setSelectedMuscles([]);
+    setRequiereMaquina(false);
+    setSelectedMuscles({});
     setToolRows([]);
     setToolToAdd(sortedTools[0] ? String(sortedTools[0].id) : '');
     setFormError(null);
@@ -111,10 +125,15 @@ export const EjerciciosView: React.FC = () => {
     setNombre(ex.nombre);
     setDescripcion(ex.descripcion ?? '');
     setTecnica(ex.tecnica ?? '');
-    const mIds = db.musculos_por_ejercicio
-      .filter((l) => l.ejercicio_id === ex.id)
-      .map((l) => l.musculo_id);
-    setSelectedMuscles(mIds);
+    setRequiereMaquina(ex.requiere_maquina);
+
+    const muscleRoleMap: Record<number, MusculoRol> = {};
+    for (const l of db.musculos_por_ejercicio) {
+      if (l.ejercicio_id === ex.id) {
+        muscleRoleMap[l.musculo_id] = l.rol;
+      }
+    }
+    setSelectedMuscles(muscleRoleMap);
 
     const existingTools = db.herramientas_por_ejercicio
       .filter((l) => l.ejercicio_id === ex.id)
@@ -133,10 +152,20 @@ export const EjerciciosView: React.FC = () => {
     setModalOpen(true);
   };
 
-  const toggleMuscle = (id: number) => {
-    setSelectedMuscles((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
+  // Cycle: unselected -> principal -> secundario -> unselected
+  const cycleMuscleRole = (id: number) => {
+    setSelectedMuscles((prev) => {
+      const current = prev[id];
+      const next = { ...prev };
+      if (!current) {
+        next[id] = 'principal';
+      } else if (current === 'principal') {
+        next[id] = 'secundario';
+      } else {
+        delete next[id];
+      }
+      return next;
+    });
   };
 
   const availableToolsToAdd = useMemo(
@@ -178,11 +207,16 @@ export const EjerciciosView: React.FC = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
+    const musculos = Object.entries(selectedMuscles).map(([idStr, rol]) => ({
+      musculo_id: Number(idStr),
+      rol,
+    }));
     const payload = {
       nombre,
       descripcion,
       tecnica,
-      musculoIds: selectedMuscles,
+      requiere_maquina: requiereMaquina,
+      musculos,
       herramientas: toolRows.map((row) => ({
         herramienta_id: row.herramienta_id,
         cantidad: parseNullableInt(row.cantidad),
@@ -209,13 +243,17 @@ export const EjerciciosView: React.FC = () => {
     setDeleting(null);
   };
 
+  const selectedCount = Object.keys(selectedMuscles).length;
+  const primaryCount = Object.values(selectedMuscles).filter((r) => r === 'principal').length;
+  const secondaryCount = selectedCount - primaryCount;
+
   return (
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight">Ejercicios</h1>
           <p className="text-sm text-[var(--muted)] mt-0.5">
-            Catálogo técnico con musculatura involucrada, equipamiento y ejecución.
+            Catálogo técnico con músculos principales y secundarios, equipamiento y ejecución.
           </p>
         </div>
         <button
@@ -229,15 +267,59 @@ export const EjerciciosView: React.FC = () => {
       </div>
 
       {db.ejercicios.length > 0 && (
-        <div className="relative max-w-md">
-          <Search className="w-4 h-4 text-[var(--muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar por nombre, músculo o herramienta..."
-            className="w-full min-h-[44px] pl-10 pr-3.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-sm placeholder:text-[var(--muted)]/60 focus:border-[var(--accent)] focus:outline-none"
-          />
+        <div className="flex flex-col md:flex-row md:items-center gap-2.5">
+          <div className="relative flex-1 max-w-md">
+            <Search className="w-4 h-4 text-[var(--muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Buscar por nombre, músculo o herramienta..."
+              className="w-full min-h-[44px] pl-10 pr-3.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-sm placeholder:text-[var(--muted)]/60 focus:border-[var(--accent)] focus:outline-none"
+            />
+          </div>
+
+          <div
+            role="group"
+            aria-label="Filtrar por equipamiento disponible"
+            className="inline-flex p-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] self-start"
+          >
+            <button
+              type="button"
+              onClick={() => setEquipmentFilter('all')}
+              className={`min-h-[36px] px-3 rounded-md text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
+                equipmentFilter === 'all'
+                  ? 'bg-[var(--accent)] text-[var(--accent-foreground)]'
+                  : 'text-[var(--muted)] hover:text-[var(--foreground)]'
+              }`}
+            >
+              <Building2 className="w-3.5 h-3.5" />
+              <span>Gimnasio completo</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setEquipmentFilter('home')}
+              className={`min-h-[36px] px-3 rounded-md text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
+                equipmentFilter === 'home'
+                  ? 'bg-[var(--accent)] text-[var(--accent-foreground)]'
+                  : 'text-[var(--muted)] hover:text-[var(--foreground)]'
+              }`}
+            >
+              <Home className="w-3.5 h-3.5" />
+              <span>Casa / equipo modesto</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setEquipmentFilter('machine')}
+              className={`min-h-[36px] px-3 rounded-md text-xs font-semibold transition-colors ${
+                equipmentFilter === 'machine'
+                  ? 'bg-[var(--accent)] text-[var(--accent-foreground)]'
+                  : 'text-[var(--muted)] hover:text-[var(--foreground)]'
+              }`}
+            >
+              Solo máquinas
+            </button>
+          </div>
         </div>
       )}
 
@@ -248,7 +330,7 @@ export const EjerciciosView: React.FC = () => {
           </div>
           <h2 className="font-display text-base font-bold">Catálogo de ejercicios vacío</h2>
           <p className="text-sm text-[var(--muted)] mt-1 max-w-md">
-            Creá ejercicios con su descripción, técnica, músculos trabajados y herramientas (con cantidad y ángulo si corresponde).
+            Creá ejercicios con su descripción, técnica, músculos principales/secundarios y herramientas.
           </p>
           <button
             type="button"
@@ -261,34 +343,43 @@ export const EjerciciosView: React.FC = () => {
         </div>
       ) : filtered.length === 0 ? (
         <div className="p-8 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-center text-sm text-[var(--muted)]">
-          No se encontraron ejercicios para "{query}".
+          No se encontraron ejercicios con los filtros actuales.
         </div>
       ) : (
         <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
-          <div className="hidden lg:grid lg:grid-cols-[1.2fr_1fr_1fr_auto] gap-4 px-4 py-2.5 border-b border-[var(--border)] bg-[var(--surface-elevated)]/40 text-xs font-semibold text-[var(--muted)] uppercase tracking-wider">
+          <div className="hidden lg:grid lg:grid-cols-[1.2fr_1.1fr_0.9fr_auto] gap-4 px-4 py-2.5 border-b border-[var(--border)] bg-[var(--surface-elevated)]/40 text-xs font-semibold text-[var(--muted)] uppercase tracking-wider">
             <span>Ejercicio</span>
-            <span>Músculos</span>
+            <span>Músculos (principal / secundario)</span>
             <span>Herramientas</span>
             <span className="w-[92px] text-right">Acciones</span>
           </div>
           <div className="divide-y divide-[var(--border)]">
-            {filtered.map(({ exercise, muscles, tools }) => (
+            {filtered.map(({ exercise, primaryMuscles, secondaryMuscles, tools }) => (
               <div
                 key={exercise.id}
-                className="px-4 py-3.5 flex lg:grid lg:grid-cols-[1.2fr_1fr_1fr_auto] items-start lg:items-center justify-between gap-3 lg:gap-4 hover:bg-[var(--surface-elevated)]/40 transition-colors"
+                className="px-4 py-3.5 flex lg:grid lg:grid-cols-[1.2fr_1.1fr_0.9fr_auto] items-start lg:items-center justify-between gap-3 lg:gap-4 hover:bg-[var(--surface-elevated)]/40 transition-colors"
               >
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold text-[var(--foreground)]">{exercise.nombre}</p>
+                  <p className="text-[11px] text-[var(--muted)] mt-0.5">
+                    {exercise.requiere_maquina ? 'Requiere máquina' : 'Casa / equipo modesto'}
+                  </p>
                   {exercise.descripcion && (
-                    <p className="text-xs text-[var(--muted)] mt-0.5 line-clamp-2">
+                    <p className="text-xs text-[var(--muted)] mt-1 line-clamp-2">
                       {exercise.descripcion}
                     </p>
                   )}
                   <div className="lg:hidden mt-1.5 space-y-0.5 text-xs text-[var(--muted)]">
-                    {muscles.length > 0 && (
+                    {primaryMuscles.length > 0 && (
                       <p className="truncate">
-                        <span className="text-[var(--foreground)]/70">Músculos:</span>{' '}
-                        {muscles.join(' · ')}
+                        <span className="text-[var(--foreground)]/80 font-medium">Principal:</span>{' '}
+                        {primaryMuscles.join(' · ')}
+                      </p>
+                    )}
+                    {secondaryMuscles.length > 0 && (
+                      <p className="truncate">
+                        <span className="text-[var(--foreground)]/70">Secundario:</span>{' '}
+                        {secondaryMuscles.join(' · ')}
                       </p>
                     )}
                     {tools.length > 0 && (
@@ -300,9 +391,22 @@ export const EjerciciosView: React.FC = () => {
                   </div>
                 </div>
 
-                <p className="hidden lg:block text-xs text-[var(--muted)] leading-relaxed">
-                  {muscles.length > 0 ? muscles.join(' · ') : '—'}
-                </p>
+                <div className="hidden lg:block text-xs leading-relaxed space-y-0.5">
+                  {primaryMuscles.length > 0 && (
+                    <p className="text-[var(--foreground)]">
+                      <span className="text-[var(--accent)] font-semibold">P:</span>{' '}
+                      {primaryMuscles.join(' · ')}
+                    </p>
+                  )}
+                  {secondaryMuscles.length > 0 && (
+                    <p className="text-[var(--muted)]">
+                      <span className="font-semibold">S:</span> {secondaryMuscles.join(' · ')}
+                    </p>
+                  )}
+                  {primaryMuscles.length === 0 && secondaryMuscles.length === 0 && (
+                    <span className="text-[var(--muted)]">—</span>
+                  )}
+                </div>
 
                 <p className="hidden lg:block text-xs text-[var(--muted)] font-mono-num leading-relaxed">
                   {tools.length > 0 ? tools.join(' · ') : '—'}
@@ -339,7 +443,7 @@ export const EjerciciosView: React.FC = () => {
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         title={editing ? 'Editar ejercicio' : 'Nuevo ejercicio'}
-        subtitle="Definí datos técnicos, músculos trabajados y herramientas requeridas."
+        subtitle="Definí datos técnicos, equipamiento y músculos principales o secundarios."
         maxWidthClass="max-w-2xl"
       >
         <form onSubmit={handleSubmit} className="space-y-5">
@@ -358,6 +462,23 @@ export const EjerciciosView: React.FC = () => {
               className="w-full min-h-[44px] px-3.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-sm focus:border-[var(--accent)] focus:outline-none"
             />
           </div>
+
+          <label className="flex items-start gap-3 p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={requiereMaquina}
+              onChange={(e) => setRequiereMaquina(e.target.checked)}
+              className="mt-0.5 w-4 h-4 accent-[var(--accent)]"
+            />
+            <span className="text-sm leading-snug">
+              <span className="font-semibold text-[var(--foreground)] block">
+                Requiere máquina o polea de gimnasio comercial
+              </span>
+              <span className="text-xs text-[var(--muted)]">
+                Dejalo desmarcado si se puede hacer en casa con peso libre, banco básico, bandas o peso corporal.
+              </span>
+            </span>
+          </label>
 
           <div className="grid sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
@@ -390,12 +511,17 @@ export const EjerciciosView: React.FC = () => {
             </div>
           </div>
 
-          {/* Músculos por ejercicio */}
+          {/* Músculos por ejercicio (principal / secundario) */}
           <div className="space-y-2.5 pt-2 border-t border-[var(--border)]">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold">Músculos trabajados</span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span className="text-sm font-semibold">Músculos trabajados</span>
+                <p className="text-[11px] text-[var(--muted)]">
+                  1 toque = Principal · 2 toques = Secundario · 3 toques = Quitar
+                </p>
+              </div>
               <span className="text-xs text-[var(--muted)] font-mono-num">
-                {selectedMuscles.length} seleccionados
+                {primaryCount} P · {secondaryCount} S
               </span>
             </div>
 
@@ -404,7 +530,7 @@ export const EjerciciosView: React.FC = () => {
                 Aún no hay músculos cargados en el catálogo. Podés cargarlos luego en la sección Músculos.
               </p>
             ) : (
-              <div className="space-y-3 max-h-52 overflow-y-auto pr-1">
+              <div className="space-y-3 max-h-56 overflow-y-auto pr-1">
                 {musclesByGroup.map(({ group, muscles }) => (
                   <div key={group.id} className="space-y-1.5">
                     <p className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
@@ -412,19 +538,28 @@ export const EjerciciosView: React.FC = () => {
                     </p>
                     <div className="flex flex-wrap gap-1.5">
                       {muscles.map((m) => {
-                        const checked = selectedMuscles.includes(m.id);
+                        const role = selectedMuscles[m.id];
                         return (
                           <button
                             key={m.id}
                             type="button"
-                            onClick={() => toggleMuscle(m.id)}
+                            onClick={() => cycleMuscleRole(m.id)}
                             className={`min-h-[38px] px-3 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
-                              checked
+                              role === 'principal'
                                 ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] font-semibold'
-                                : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:bg-[var(--surface-elevated)]'
+                                : role === 'secundario'
+                                  ? 'border-[var(--foreground)]/40 bg-[var(--surface-elevated)] text-[var(--foreground)] font-medium'
+                                  : 'border-[var(--border)] bg-[var(--background)] text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-elevated)]'
                             }`}
                           >
-                            {checked && <Check className="w-3.5 h-3.5 shrink-0" />}
+                            {role === 'principal' && (
+                              <span className="font-mono-num text-[10px] font-bold">P</span>
+                            )}
+                            {role === 'secundario' && (
+                              <span className="font-mono-num text-[10px] font-bold opacity-80">
+                                S
+                              </span>
+                            )}
                             <span>{m.nombre}</span>
                           </button>
                         );

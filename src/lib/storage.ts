@@ -6,11 +6,12 @@ import type {
   ThemeMode,
   ValidationResult,
 } from '../types/database';
+import defaultSeed from '../../data/irontrack-seed-uy.json';
 
 export const DB_STORAGE_KEY = 'irontrack_db_v1';
 export const SESSION_STORAGE_KEY = 'irontrack_session_user_id';
 export const THEME_STORAGE_KEY = 'irontrack_theme';
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export const TABLE_KEYS: (keyof DatabaseTables)[] = [
   'herramientas',
@@ -39,6 +40,10 @@ const AUTOINCREMENT_TABLES: AutoIncrementTable[] = [
 ];
 
 export function createSeedTables(): DatabaseTables {
+  const validated = validateBackupObject(defaultSeed);
+  if (validated.valid && validated.tables) {
+    return structuredClone(validated.tables);
+  }
   const now = new Date().toISOString();
   return {
     herramientas: [],
@@ -126,6 +131,19 @@ export function loadDatabase(): StoredDatabase {
     }
     const validation = validateBackupObject(parsed.tables);
     if (!validation.valid || !validation.tables) {
+      const initial = createInitialDatabase();
+      saveDatabase(initial);
+      return initial;
+    }
+    const t = validation.tables;
+    const isEmptyCatalogAndUserData =
+      t.herramientas.length === 0 &&
+      t.grupos_musculares.length === 0 &&
+      t.musculos.length === 0 &&
+      t.ejercicios.length === 0 &&
+      t.rutinas.length === 0 &&
+      t.historial_de_rutinas.length === 0;
+    if (isEmptyCatalogAndUserData) {
       const initial = createInitialDatabase();
       saveDatabase(initial);
       return initial;
@@ -279,7 +297,8 @@ export function validateBackupObject(input: unknown): ValidationResult {
       !isPositiveInt(row.id) ||
       typeof row.nombre !== 'string' ||
       !isNullableString(row.descripcion) ||
-      !isNullableString(row.tecnica)
+      !isNullableString(row.tecnica) ||
+      (row.requiere_maquina !== undefined && typeof row.requiere_maquina !== 'boolean')
     ) {
       return { valid: false, error: 'Registro inválido en la tabla "ejercicios".' };
     }
@@ -288,6 +307,7 @@ export function validateBackupObject(input: unknown): ValidationResult {
       nombre: row.nombre,
       descripcion: row.descripcion ?? null,
       tecnica: row.tecnica ?? null,
+      requiere_maquina: row.requiere_maquina ?? false,
     });
   }
 
@@ -362,13 +382,27 @@ export function validateBackupObject(input: unknown): ValidationResult {
     });
   }
 
+  const seenExerciseMuscles = new Set<string>();
   for (const row of source.musculos_por_ejercicio as unknown[]) {
-    if (!isObject(row) || !isPositiveInt(row.ejercicio_id) || !isPositiveInt(row.musculo_id)) {
+    const validRol =
+      row &&
+      isObject(row) &&
+      (row.rol === undefined || row.rol === 'principal' || row.rol === 'secundario');
+    if (
+      !isObject(row) ||
+      !isPositiveInt(row.ejercicio_id) ||
+      !isPositiveInt(row.musculo_id) ||
+      !validRol
+    ) {
       return { valid: false, error: 'Registro inválido en la tabla "musculos_por_ejercicio".' };
     }
+    const pairKey = `${row.ejercicio_id}:${row.musculo_id}`;
+    if (seenExerciseMuscles.has(pairKey)) continue;
+    seenExerciseMuscles.add(pairKey);
     tables.musculos_por_ejercicio.push({
       ejercicio_id: row.ejercicio_id,
       musculo_id: row.musculo_id,
+      rol: row.rol === 'secundario' ? 'secundario' : 'principal',
     });
   }
 

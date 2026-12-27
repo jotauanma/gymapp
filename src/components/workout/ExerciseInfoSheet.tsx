@@ -1,10 +1,12 @@
 import React, { useEffect } from 'react';
-import { X, Wrench, BookOpen, Compass } from 'lucide-react';
+import { X, Wrench, BookOpen, Compass, Activity } from 'lucide-react';
 import { formatToolLabel } from '../../lib/format';
 import type { Ejercicio, Herramienta } from '../../types/database';
 
 export interface ExerciseInfoPayload {
   exercise: Ejercicio;
+  primaryMuscles: string[];
+  secondaryMuscles: string[];
   focusedTool?: {
     tool: Herramienta;
     cantidad: number | null;
@@ -86,7 +88,7 @@ export const ExerciseInfoSheet: React.FC<ExerciseInfoSheetProps> = ({ data, onCl
 
   if (!data) return null;
 
-  const { exercise, focusedTool, allTools } = data;
+  const { exercise, primaryMuscles, secondaryMuscles, focusedTool, allTools } = data;
   const toolsWithDesc = focusedTool
     ? focusedTool.tool.descripcion
       ? [focusedTool]
@@ -94,9 +96,10 @@ export const ExerciseInfoSheet: React.FC<ExerciseInfoSheetProps> = ({ data, onCl
     : allTools.filter((item) => Boolean(item.tool.descripcion));
 
   const hasToolDesc = toolsWithDesc.length > 0;
+  const hasMuscles = primaryMuscles.length > 0 || secondaryMuscles.length > 0;
   const hasExDesc = Boolean(exercise.descripcion?.trim());
   const hasExTech = Boolean(exercise.tecnica?.trim());
-  const hasAnyContent = hasToolDesc || hasExDesc || hasExTech;
+  const hasAnyContent = hasToolDesc || hasMuscles || hasExDesc || hasExTech;
 
   return (
     <div
@@ -118,15 +121,20 @@ export const ExerciseInfoSheet: React.FC<ExerciseInfoSheetProps> = ({ data, onCl
         <div className="flex items-start justify-between gap-3 px-5 py-3.5 border-b border-[var(--border)]">
           <div className="min-w-0">
             <h3 className="font-display text-base font-bold leading-snug">{exercise.nombre}</h3>
-            {focusedTool && (
-              <p className="text-xs font-mono-num text-[var(--accent)] mt-0.5">
-                {formatToolLabel(
-                  focusedTool.tool.nombre,
-                  focusedTool.cantidad,
-                  focusedTool.angulo
-                )}
-              </p>
-            )}
+            <p className="text-xs text-[var(--muted)] mt-0.5">
+              {exercise.requiere_maquina ? 'Requiere máquina' : 'Casa / equipo modesto'}
+              {focusedTool && (
+                <span className="font-mono-num text-[var(--accent)]">
+                  {' '}
+                  ·{' '}
+                  {formatToolLabel(
+                    focusedTool.tool.nombre,
+                    focusedTool.cantidad,
+                    focusedTool.angulo
+                  )}
+                </span>
+              )}
+            </p>
           </div>
           <button
             type="button"
@@ -162,6 +170,33 @@ export const ExerciseInfoSheet: React.FC<ExerciseInfoSheetProps> = ({ data, onCl
                         <FormattedNotes text={item.tool.descripcion ?? ''} muted />
                       </div>
                     ))}
+                  </div>
+                </section>
+              )}
+
+              {hasMuscles && (
+                <section className="space-y-2 pt-2 first:pt-0 border-t first:border-t-0 border-[var(--border)]">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
+                    <Activity className="w-3.5 h-3.5 text-[var(--accent)]" />
+                    <span>Músculos involucrados</span>
+                  </div>
+                  <div className="space-y-1.5 text-sm">
+                    {primaryMuscles.length > 0 && (
+                      <p className="text-[var(--foreground)]">
+                        <span className="text-xs font-semibold uppercase tracking-wide text-[var(--accent)] mr-1.5">
+                          Principales:
+                        </span>
+                        {primaryMuscles.join(' · ')}
+                      </p>
+                    )}
+                    {secondaryMuscles.length > 0 && (
+                      <p className="text-[var(--muted)]">
+                        <span className="text-xs font-semibold uppercase tracking-wide text-[var(--foreground)]/75 mr-1.5">
+                          Secundarios:
+                        </span>
+                        {secondaryMuscles.join(' · ')}
+                      </p>
+                    )}
                   </div>
                 </section>
               )}

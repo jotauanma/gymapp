@@ -10,6 +10,8 @@ import {
   Play,
   Search,
   Dumbbell,
+  Home,
+  Building2,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { navigate } from '../../lib/router';
@@ -36,6 +38,7 @@ export const RutinaEditorView: React.FC<RutinaEditorViewProps> = ({ rutinaId }) 
 
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [searchCatalog, setSearchCatalog] = useState('');
+  const [onlyHomeGear, setOnlyHomeGear] = useState(false);
   const [selectedExId, setSelectedExId] = useState<number | null>(null);
   const [setsInput, setSetsInput] = useState('3');
   const [repsInput, setRepsInput] = useState('10');
@@ -82,19 +85,27 @@ export const RutinaEditorView: React.FC<RutinaEditorViewProps> = ({ rutinaId }) 
     return [...db.ejercicios]
       .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
       .map((ex) => {
-        const muscles = db.musculos_por_ejercicio
-          .filter((l) => l.ejercicio_id === ex.id)
+        const links = db.musculos_por_ejercicio.filter((l) => l.ejercicio_id === ex.id);
+        const primaryMuscles = links
+          .filter((l) => l.rol === 'principal')
           .map((l) => muscleMap.get(l.musculo_id))
           .filter((n): n is string => Boolean(n));
-        return { ex, muscles };
+        const secondaryMuscles = links
+          .filter((l) => l.rol === 'secundario')
+          .map((l) => muscleMap.get(l.musculo_id))
+          .filter((n): n is string => Boolean(n));
+        return { ex, primaryMuscles, secondaryMuscles };
       })
-      .filter(
-        ({ ex, muscles }) =>
-          !q ||
+      .filter(({ ex, primaryMuscles, secondaryMuscles }) => {
+        if (onlyHomeGear && ex.requiere_maquina) return false;
+        if (!q) return true;
+        return (
           ex.nombre.toLowerCase().includes(q) ||
-          muscles.some((m) => m.toLowerCase().includes(q))
-      );
-  }, [db.ejercicios, db.musculos_por_ejercicio, muscleMap, searchCatalog]);
+          primaryMuscles.some((m) => m.toLowerCase().includes(q)) ||
+          secondaryMuscles.some((m) => m.toLowerCase().includes(q))
+        );
+      });
+  }, [db.ejercicios, db.musculos_por_ejercicio, muscleMap, onlyHomeGear, searchCatalog]);
 
   if (!rutina) {
     return (
@@ -400,24 +411,57 @@ export const RutinaEditorView: React.FC<RutinaEditorViewProps> = ({ rutinaId }) 
           </div>
         ) : (
           <form onSubmit={handleAddExercise} className="space-y-4">
-            <div className="relative">
-              <Search className="w-4 h-4 text-[var(--muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="search"
-                value={searchCatalog}
-                onChange={(e) => setSearchCatalog(e.target.value)}
-                placeholder="Buscar ejercicio o músculo..."
-                className="w-full min-h-[44px] pl-10 pr-3.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-sm focus:border-[var(--accent)] focus:outline-none"
-              />
+            <div className="space-y-2.5">
+              <div className="relative">
+                <Search className="w-4 h-4 text-[var(--muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="search"
+                  value={searchCatalog}
+                  onChange={(e) => setSearchCatalog(e.target.value)}
+                  placeholder="Buscar ejercicio o músculo..."
+                  className="w-full min-h-[44px] pl-10 pr-3.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-sm focus:border-[var(--accent)] focus:outline-none"
+                />
+              </div>
+
+              <div
+                role="group"
+                aria-label="Modo de equipamiento"
+                className="flex p-1 rounded-lg border border-[var(--border)] bg-[var(--background)]"
+              >
+                <button
+                  type="button"
+                  onClick={() => setOnlyHomeGear(false)}
+                  className={`flex-1 min-h-[36px] px-3 rounded-md text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors ${
+                    !onlyHomeGear
+                      ? 'bg-[var(--accent)] text-[var(--accent-foreground)]'
+                      : 'text-[var(--muted)] hover:text-[var(--foreground)]'
+                  }`}
+                >
+                  <Building2 className="w-3.5 h-3.5" />
+                  <span>Gimnasio completo</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOnlyHomeGear(true)}
+                  className={`flex-1 min-h-[36px] px-3 rounded-md text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors ${
+                    onlyHomeGear
+                      ? 'bg-[var(--accent)] text-[var(--accent-foreground)]'
+                      : 'text-[var(--muted)] hover:text-[var(--foreground)]'
+                  }`}
+                >
+                  <Home className="w-3.5 h-3.5" />
+                  <span>Casa / equipo modesto</span>
+                </button>
+              </div>
             </div>
 
             <div className="max-h-56 overflow-y-auto rounded-lg border border-[var(--border)] divide-y divide-[var(--border)] bg-[var(--background)]">
               {catalogList.length === 0 ? (
                 <p className="p-4 text-xs text-center text-[var(--muted)]">
-                  No se encontraron ejercicios.
+                  No se encontraron ejercicios con los filtros actuales.
                 </p>
               ) : (
-                catalogList.map(({ ex, muscles }) => {
+                catalogList.map(({ ex, primaryMuscles, secondaryMuscles }) => {
                   const selected = selectedExId === ex.id;
                   return (
                     <button
@@ -430,16 +474,26 @@ export const RutinaEditorView: React.FC<RutinaEditorViewProps> = ({ rutinaId }) 
                           : 'hover:bg-[var(--surface-elevated)]'
                       }`}
                     >
-                      <p
-                        className={`text-sm font-semibold ${
-                          selected ? 'text-[var(--accent)]' : 'text-[var(--foreground)]'
-                        }`}
-                      >
-                        {ex.nombre}
-                      </p>
-                      {muscles.length > 0 && (
+                      <div className="flex items-baseline justify-between gap-2">
+                        <p
+                          className={`text-sm font-semibold ${
+                            selected ? 'text-[var(--accent)]' : 'text-[var(--foreground)]'
+                          }`}
+                        >
+                          {ex.nombre}
+                        </p>
+                        <span className="text-[11px] text-[var(--muted)] shrink-0">
+                          {ex.requiere_maquina ? 'Máquina' : 'Equipo modesto'}
+                        </span>
+                      </div>
+                      {primaryMuscles.length > 0 && (
                         <p className="text-xs text-[var(--muted)] truncate mt-0.5">
-                          {muscles.join(' · ')}
+                          Principal: {primaryMuscles.join(' · ')}
+                        </p>
+                      )}
+                      {secondaryMuscles.length > 0 && (
+                        <p className="text-[11px] text-[var(--muted)]/80 truncate">
+                          Secundario: {secondaryMuscles.join(' · ')}
                         </p>
                       )}
                     </button>

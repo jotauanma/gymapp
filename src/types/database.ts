@@ -9,6 +9,7 @@ export interface Ejercicio {
   nombre: string;
   descripcion: string | null;
   tecnica: string | null;
+  requiere_maquina: boolean;
 }
 
 export interface GrupoMuscular {
@@ -37,9 +38,12 @@ export interface Rutina {
   usuario_id: number;
 }
 
+export type MusculoRol = 'principal' | 'secundario';
+
 export interface MusculoPorEjercicio {
   ejercicio_id: number;
   musculo_id: number;
+  rol: MusculoRol;
 }
 
 export interface EjercicioPorRutina {
