@@ -17,7 +17,7 @@ import { useApp } from '../../context/AppContext';
 import { navigate } from '../../lib/router';
 import { Modal } from '../../components/ui/Modal';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
-import { formatToolLabel, parseNullableInt } from '../../lib/format';
+import { formatToolLabel, normalizeSearch, parseNullableInt } from '../../lib/format';
 import type { EjercicioPorRutina } from '../../types/database';
 
 interface RutinaEditorViewProps {
@@ -38,6 +38,7 @@ export const RutinaEditorView: React.FC<RutinaEditorViewProps> = ({ rutinaId }) 
 
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [searchCatalog, setSearchCatalog] = useState('');
+  const [groupFilter, setGroupFilter] = useState<string>('all');
   const [onlyHomeGear, setOnlyHomeGear] = useState(false);
   const [selectedExId, setSelectedExId] = useState<number | null>(null);
   const [setsInput, setSetsInput] = useState('3');
@@ -69,10 +70,20 @@ export const RutinaEditorView: React.FC<RutinaEditorViewProps> = ({ rutinaId }) 
     return map;
   }, [db.herramientas]);
 
-  const muscleMap = useMemo(() => {
-    const map = new Map(db.musculos.map((m) => [m.id, m.nombre]));
-    return map;
-  }, [db.musculos]);
+  const muscleMap = useMemo(
+    () => new Map(db.musculos.map((m) => [m.id, m])),
+    [db.musculos]
+  );
+
+  const groupMap = useMemo(
+    () => new Map(db.grupos_musculares.map((g) => [g.id, g.nombre])),
+    [db.grupos_musculares]
+  );
+
+  const sortedGroups = useMemo(
+    () => [...db.grupos_musculares].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
+    [db.grupos_musculares]
+  );
 
   const items = useMemo(() => {
     return db.ejercicios_por_rutina
@@ -81,31 +92,54 @@ export const RutinaEditorView: React.FC<RutinaEditorViewProps> = ({ rutinaId }) 
   }, [db.ejercicios_por_rutina, rutinaId]);
 
   const catalogList = useMemo(() => {
-    const q = searchCatalog.trim().toLowerCase();
+    const q = normalizeSearch(searchCatalog);
+    const selectedGroupId = groupFilter === 'all' ? null : Number(groupFilter);
+
     return [...db.ejercicios]
       .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
       .map((ex) => {
         const links = db.musculos_por_ejercicio.filter((l) => l.ejercicio_id === ex.id);
         const primaryMuscles = links
           .filter((l) => l.rol === 'principal')
-          .map((l) => muscleMap.get(l.musculo_id))
+          .map((l) => muscleMap.get(l.musculo_id)?.nombre)
           .filter((n): n is string => Boolean(n));
         const secondaryMuscles = links
           .filter((l) => l.rol === 'secundario')
-          .map((l) => muscleMap.get(l.musculo_id))
+          .map((l) => muscleMap.get(l.musculo_id)?.nombre)
           .filter((n): n is string => Boolean(n));
-        return { ex, primaryMuscles, secondaryMuscles };
+        const groupIds = new Set<number>();
+        const groupNames: string[] = [];
+        for (const l of links) {
+          const m = muscleMap.get(l.musculo_id);
+          if (m && !groupIds.has(m.grupo_muscular_id)) {
+            groupIds.add(m.grupo_muscular_id);
+            const gName = groupMap.get(m.grupo_muscular_id);
+            if (gName) groupNames.push(gName);
+          }
+        }
+        return { ex, primaryMuscles, secondaryMuscles, groupIds, groupNames };
       })
-      .filter(({ ex, primaryMuscles, secondaryMuscles }) => {
+      .filter(({ ex, primaryMuscles, secondaryMuscles, groupIds, groupNames }) => {
         if (onlyHomeGear && ex.requiere_maquina) return false;
+        if (selectedGroupId !== null && !groupIds.has(selectedGroupId)) return false;
         if (!q) return true;
         return (
-          ex.nombre.toLowerCase().includes(q) ||
-          primaryMuscles.some((m) => m.toLowerCase().includes(q)) ||
-          secondaryMuscles.some((m) => m.toLowerCase().includes(q))
+          normalizeSearch(ex.nombre).includes(q) ||
+          normalizeSearch(ex.descripcion ?? '').includes(q) ||
+          primaryMuscles.some((m) => normalizeSearch(m).includes(q)) ||
+          secondaryMuscles.some((m) => normalizeSearch(m).includes(q)) ||
+          groupNames.some((g) => normalizeSearch(g).includes(q))
         );
       });
-  }, [db.ejercicios, db.musculos_por_ejercicio, muscleMap, onlyHomeGear, searchCatalog]);
+  }, [
+    db.ejercicios,
+    db.musculos_por_ejercicio,
+    groupFilter,
+    groupMap,
+    muscleMap,
+    onlyHomeGear,
+    searchCatalog,
+  ]);
 
   if (!rutina) {
     return (
@@ -157,6 +191,7 @@ export const RutinaEditorView: React.FC<RutinaEditorViewProps> = ({ rutinaId }) 
 
   const openAddModal = () => {
     setSearchCatalog('');
+    setGroupFilter('all');
     setSelectedExId(db.ejercicios[0]?.id ?? null);
     setSetsInput('3');
     setRepsInput('10');
@@ -412,15 +447,33 @@ export const RutinaEditorView: React.FC<RutinaEditorViewProps> = ({ rutinaId }) 
         ) : (
           <form onSubmit={handleAddExercise} className="space-y-4">
             <div className="space-y-2.5">
-              <div className="relative">
-                <Search className="w-4 h-4 text-[var(--muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  type="search"
-                  value={searchCatalog}
-                  onChange={(e) => setSearchCatalog(e.target.value)}
-                  placeholder="Buscar ejercicio o músculo..."
-                  className="w-full min-h-[44px] pl-10 pr-3.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-sm focus:border-[var(--accent)] focus:outline-none"
-                />
+              <div className="grid sm:grid-cols-[1fr_190px] gap-2">
+                <div className="relative">
+                  <Search className="w-4 h-4 text-[var(--muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="search"
+                    value={searchCatalog}
+                    onChange={(e) => setSearchCatalog(e.target.value)}
+                    placeholder="Buscar ejercicio, músculo o grupo..."
+                    className="w-full min-h-[44px] pl-10 pr-3.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-sm focus:border-[var(--accent)] focus:outline-none"
+                  />
+                </div>
+
+                {sortedGroups.length > 0 && (
+                  <select
+                    value={groupFilter}
+                    onChange={(e) => setGroupFilter(e.target.value)}
+                    aria-label="Filtrar por grupo muscular"
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-[var(--border)] bg-[var(--background)] text-sm text-[var(--foreground)] focus:border-[var(--accent)] focus:outline-none"
+                  >
+                    <option value="all">Todos los grupos</option>
+                    {sortedGroups.map((g) => (
+                      <option key={g.id} value={String(g.id)}>
+                        {g.nombre}
+                      </option>
+                    ))}
+                  </select>
+                )}
               </div>
 
               <div

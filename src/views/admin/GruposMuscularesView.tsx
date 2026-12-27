@@ -3,6 +3,7 @@ import { Plus, Search, Pencil, Trash2, Layers } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { Modal } from '../../components/ui/Modal';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
+import { normalizeSearch } from '../../lib/format';
 import type { GrupoMuscular } from '../../types/database';
 
 export const GruposMuscularesView: React.FC = () => {
@@ -24,10 +25,10 @@ export const GruposMuscularesView: React.FC = () => {
   const [deleteBlock, setDeleteBlock] = useState<{ title: string; details?: string[] } | null>(null);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = normalizeSearch(query);
     return [...db.grupos_musculares]
       .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
-      .filter((g) => !q || g.nombre.toLowerCase().includes(q));
+      .filter((g) => !q || normalizeSearch(g.nombre).includes(q));
   }, [db.grupos_musculares, query]);
 
   const muscleCountByGroup = useMemo(() => {

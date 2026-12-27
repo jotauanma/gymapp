@@ -3,7 +3,7 @@ import { Plus, Search, Pencil, Trash2, Dumbbell, X, Home, Building2 } from 'luci
 import { useApp } from '../../context/AppContext';
 import { Modal } from '../../components/ui/Modal';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
-import { formatToolLabel, parseNullableFloat, parseNullableInt } from '../../lib/format';
+import { formatToolLabel, normalizeSearch, parseNullableFloat, parseNullableInt } from '../../lib/format';
 import type { Ejercicio, MusculoRol } from '../../types/database';
 
 interface DraftToolRow {
@@ -18,6 +18,7 @@ export const EjerciciosView: React.FC = () => {
   const { db, createEjercicio, updateEjercicio, deleteEjercicio, showToast } = useApp();
 
   const [query, setQuery] = useState('');
+  const [groupFilter, setGroupFilter] = useState<string>('all');
   const [equipmentFilter, setEquipmentFilter] = useState<EquipmentFilter>('all');
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Ejercicio | null>(null);
@@ -47,9 +48,18 @@ export const EjerciciosView: React.FC = () => {
     return map;
   }, [db.herramientas]);
 
+  const groupMap = useMemo(
+    () => new Map(db.grupos_musculares.map((g) => [g.id, g.nombre])),
+    [db.grupos_musculares]
+  );
+
+  const sortedGroups = useMemo(
+    () => [...db.grupos_musculares].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
+    [db.grupos_musculares]
+  );
+
   const musclesByGroup = useMemo(() => {
-    const groups = [...db.grupos_musculares].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
-    return groups
+    return sortedGroups
       .map((g) => ({
         group: g,
         muscles: db.musculos
@@ -57,7 +67,7 @@ export const EjerciciosView: React.FC = () => {
           .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
       }))
       .filter((entry) => entry.muscles.length > 0);
-  }, [db.grupos_musculares, db.musculos]);
+  }, [sortedGroups, db.musculos]);
 
   const sortedTools = useMemo(
     () => [...db.herramientas].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
@@ -78,6 +88,17 @@ export const EjerciciosView: React.FC = () => {
           .map((l) => muscleMap.get(l.musculo_id)?.nombre)
           .filter((n): n is string => Boolean(n));
 
+        const groupIds = new Set<number>();
+        const groupNames: string[] = [];
+        for (const l of links) {
+          const m = muscleMap.get(l.musculo_id);
+          if (m && !groupIds.has(m.grupo_muscular_id)) {
+            groupIds.add(m.grupo_muscular_id);
+            const gName = groupMap.get(m.grupo_muscular_id);
+            if (gName) groupNames.push(gName);
+          }
+        }
+
         const tools = db.herramientas_por_ejercicio
           .filter((l) => l.ejercicio_id === ex.id)
           .map((l) => {
@@ -87,25 +108,38 @@ export const EjerciciosView: React.FC = () => {
           })
           .filter((n): n is string => Boolean(n));
 
-        return { exercise: ex, primaryMuscles, secondaryMuscles, tools };
+        return { exercise: ex, primaryMuscles, secondaryMuscles, groupIds, groupNames, tools };
       });
-  }, [db.ejercicios, db.herramientas_por_ejercicio, db.musculos_por_ejercicio, muscleMap, toolMap]);
+  }, [
+    db.ejercicios,
+    db.herramientas_por_ejercicio,
+    db.musculos_por_ejercicio,
+    groupMap,
+    muscleMap,
+    toolMap,
+  ]);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return enrichedExercises.filter(({ exercise, primaryMuscles, secondaryMuscles, tools }) => {
-      if (equipmentFilter === 'home' && exercise.requiere_maquina) return false;
-      if (equipmentFilter === 'machine' && !exercise.requiere_maquina) return false;
-      if (!q) return true;
-      return (
-        exercise.nombre.toLowerCase().includes(q) ||
-        (exercise.descripcion ?? '').toLowerCase().includes(q) ||
-        primaryMuscles.some((m) => m.toLowerCase().includes(q)) ||
-        secondaryMuscles.some((m) => m.toLowerCase().includes(q)) ||
-        tools.some((t) => t.toLowerCase().includes(q))
-      );
-    });
-  }, [enrichedExercises, equipmentFilter, query]);
+    const q = normalizeSearch(query);
+    const selectedGroupId = groupFilter === 'all' ? null : Number(groupFilter);
+
+    return enrichedExercises.filter(
+      ({ exercise, primaryMuscles, secondaryMuscles, groupIds, groupNames, tools }) => {
+        if (equipmentFilter === 'home' && exercise.requiere_maquina) return false;
+        if (equipmentFilter === 'machine' && !exercise.requiere_maquina) return false;
+        if (selectedGroupId !== null && !groupIds.has(selectedGroupId)) return false;
+        if (!q) return true;
+        return (
+          normalizeSearch(exercise.nombre).includes(q) ||
+          normalizeSearch(exercise.descripcion ?? '').includes(q) ||
+          primaryMuscles.some((m) => normalizeSearch(m).includes(q)) ||
+          secondaryMuscles.some((m) => normalizeSearch(m).includes(q)) ||
+          groupNames.some((g) => normalizeSearch(g).includes(q)) ||
+          tools.some((t) => normalizeSearch(t).includes(q))
+        );
+      }
+    );
+  }, [enrichedExercises, equipmentFilter, groupFilter, query]);
 
   const openCreate = () => {
     setEditing(null);
@@ -267,16 +301,34 @@ export const EjerciciosView: React.FC = () => {
       </div>
 
       {db.ejercicios.length > 0 && (
-        <div className="flex flex-col md:flex-row md:items-center gap-2.5">
-          <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-[var(--muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Buscar por nombre, músculo o herramienta..."
-              className="w-full min-h-[44px] pl-10 pr-3.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-sm placeholder:text-[var(--muted)]/60 focus:border-[var(--accent)] focus:outline-none"
-            />
+        <div className="flex flex-col lg:flex-row lg:items-center gap-2.5">
+          <div className="flex flex-col sm:flex-row gap-2.5 flex-1">
+            <div className="relative flex-1 max-w-md">
+              <Search className="w-4 h-4 text-[var(--muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Buscar por nombre, músculo, grupo o herramienta..."
+                className="w-full min-h-[44px] pl-10 pr-3.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-sm placeholder:text-[var(--muted)]/60 focus:border-[var(--accent)] focus:outline-none"
+              />
+            </div>
+
+            {sortedGroups.length > 0 && (
+              <select
+                value={groupFilter}
+                onChange={(e) => setGroupFilter(e.target.value)}
+                aria-label="Filtrar ejercicios por grupo muscular"
+                className="min-h-[44px] px-3.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-sm text-[var(--foreground)] focus:border-[var(--accent)] focus:outline-none"
+              >
+                <option value="all">Todos los grupos</option>
+                {sortedGroups.map((g) => (
+                  <option key={g.id} value={String(g.id)}>
+                    {g.nombre}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
 
           <div

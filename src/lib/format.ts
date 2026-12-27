@@ -58,3 +58,11 @@ export function parseNullableFloat(raw: string): number | null {
   const num = parseFloat(trimmed);
   return Number.isFinite(num) ? num : null;
 }
+
+export function normalizeSearch(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}

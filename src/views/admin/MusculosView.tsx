@@ -4,6 +4,7 @@ import { useApp } from '../../context/AppContext';
 import { Modal } from '../../components/ui/Modal';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { navigate } from '../../lib/router';
+import { normalizeSearch } from '../../lib/format';
 import type { Musculo } from '../../types/database';
 
 export const MusculosView: React.FC = () => {
@@ -40,7 +41,7 @@ export const MusculosView: React.FC = () => {
   }, [db.musculos_por_ejercicio]);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = normalizeSearch(query);
     return [...db.musculos]
       .sort((a, b) => {
         const gA = groupMap.get(a.grupo_muscular_id) ?? '';
@@ -50,8 +51,8 @@ export const MusculosView: React.FC = () => {
       .filter((m) => {
         if (groupFilter !== 'all' && String(m.grupo_muscular_id) !== groupFilter) return false;
         if (!q) return true;
-        const gName = (groupMap.get(m.grupo_muscular_id) ?? '').toLowerCase();
-        return m.nombre.toLowerCase().includes(q) || gName.includes(q);
+        const gName = groupMap.get(m.grupo_muscular_id) ?? '';
+        return normalizeSearch(m.nombre).includes(q) || normalizeSearch(gName).includes(q);
       });
   }, [db.musculos, groupFilter, groupMap, query]);
 

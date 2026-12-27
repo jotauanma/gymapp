@@ -3,6 +3,7 @@ import { Plus, Search, Pencil, Trash2, Wrench } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { Modal } from '../../components/ui/Modal';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
+import { normalizeSearch } from '../../lib/format';
 import type { Herramienta } from '../../types/database';
 
 export const HerramientasView: React.FC = () => {
@@ -27,14 +28,14 @@ export const HerramientasView: React.FC = () => {
   }, [db.herramientas_por_ejercicio]);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = normalizeSearch(query);
     return [...db.herramientas]
       .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
       .filter(
         (h) =>
           !q ||
-          h.nombre.toLowerCase().includes(q) ||
-          (h.descripcion ?? '').toLowerCase().includes(q)
+          normalizeSearch(h.nombre).includes(q) ||
+          normalizeSearch(h.descripcion ?? '').includes(q)
       );
   }, [db.herramientas, query]);
 
